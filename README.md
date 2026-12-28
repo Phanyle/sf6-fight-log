@@ -29,6 +29,11 @@ date,my_character,opponent_character,result,score,mr
 
 このリポジトリは公開されています。相手のプレイヤー名やメモは書かないでください。列が増えていたり、知らないキャラ名があったりすると、集計を止めてページは更新しません。ただし、CSVに書いた内容はリポジトリ上では見えます。
 
+## ページが更新されないとき
+
+- [Actions](https://github.com/Phanyle/sf6-fight-log/actions)で、最新の実行を開きます。CSVに直すところがあれば、行番号と理由が出ています。
+- 公開だけが失敗しているときは、[Pagesの設定](https://github.com/Phanyle/sf6-fight-log/settings/pages)の「Source」がGitHub Actionsになっているか確かめ、「Re-run jobs」でやり直します。
+
 ## 手元で確認する
 
 ```sh
