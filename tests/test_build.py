@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import append  # noqa: E402
 import build  # noqa: E402
 
 HEADER = "date,my_character,opponent_character,result,score,mr\n"
@@ -45,6 +46,18 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(len(errors), 3)
         self.assertNotIn("だれか", "".join(errors))
         self.assertNotIn("ひみつ", "".join(errors))
+
+    def test_append_finds_only_new_rows(self):
+        characters = build.load_characters(ROOT / "characters.json")
+        sheet = [["2026/10/17", "テリー", "マイ", "勝ち", "2-0", str(1200 + i)] for i in range(7)]
+        sheet.insert(6, ["2026/10/17", "テリー", "ケン"])  # 勝敗が空の行は数えない
+        rows, errors = append.convert(sheet, characters)
+        self.assertEqual(errors, [])
+        self.assertEqual(rows[0], ["2026-10-17", "テリー", "舞", "win", "2-0", "1200"])
+        self.assertEqual(append.new_rows(rows[:6], rows), rows[6:])
+        self.assertEqual(append.new_rows(rows, rows), [])
+        with self.assertRaises(ValueError):
+            append.new_rows(rows[:6], rows[3:])
 
 
 if __name__ == "__main__":

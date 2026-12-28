@@ -37,6 +37,37 @@ def parse_date(text):
     return date(*map(int, match.groups())).isoformat()
 
 
+def parse_row(row, characters):
+    """6つのセルを検査し、(試合, 直すところのリスト) を返す。"""
+    day, mine, opponent, result, score, mr = row
+    bad = []
+    try:
+        day = parse_date(day)
+    except ValueError:
+        bad.append("date は 2026-10-17 の形にしてください")
+    mine = characters.get(character_key(mine))
+    opponent = characters.get(character_key(opponent))
+    if not mine:
+        bad.append("my_character が characters.json にありません")
+    if not opponent:
+        bad.append("opponent_character が characters.json にありません")
+    if result not in RESULTS:
+        bad.append("result は win か lose にしてください")
+    if score and not re.fullmatch(r"\d-\d", score):
+        bad.append("score は 2-1 の形にしてください")
+    if mr and not re.fullmatch(r"\d{1,4}", mr):
+        bad.append("mr は数字だけにしてください")
+    if bad:
+        return None, bad
+    return {
+        "date": day,
+        "mine": mine,
+        "opponent": opponent,
+        "win": RESULTS[result],
+        "mr": int(mr) if mr else None,
+    }, []
+
+
 def read_matches(paths, characters):
     """CSVを読み、(試合のリスト, エラーのリスト) を返す。
 
@@ -57,34 +88,11 @@ def read_matches(paths, characters):
                 if len(row) != len(COLUMNS):
                     errors.append(f"{where}: 列の数が{len(COLUMNS)}つではありません")
                     continue
-                day, mine, opponent, result, score, mr = row
-                bad = []
-                try:
-                    day = parse_date(day)
-                except ValueError:
-                    bad.append("date は 2026-10-17 の形にしてください")
-                mine = characters.get(character_key(mine))
-                opponent = characters.get(character_key(opponent))
-                if not mine:
-                    bad.append("my_character が characters.json にありません")
-                if not opponent:
-                    bad.append("opponent_character が characters.json にありません")
-                if result not in RESULTS:
-                    bad.append("result は win か lose にしてください")
-                if score and not re.fullmatch(r"\d-\d", score):
-                    bad.append("score は 2-1 の形にしてください")
-                if mr and not re.fullmatch(r"\d{1,4}", mr):
-                    bad.append("mr は数字だけにしてください")
+                match, bad = parse_row(row, characters)
                 if bad:
                     errors.extend(f"{where}: {message}" for message in bad)
-                    continue
-                matches.append({
-                    "date": day,
-                    "mine": mine,
-                    "opponent": opponent,
-                    "win": RESULTS[result],
-                    "mr": int(mr) if mr else None,
-                })
+                else:
+                    matches.append(match)
     matches.sort(key=lambda m: m["date"])  # 同じ日の中ではCSVの順番を保つ
     return matches, errors
 

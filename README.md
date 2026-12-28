@@ -6,14 +6,14 @@
 
 ## 戦績を足す
 
-`data/matches.csv` の末尾に行を足すか、同じ列のCSVを `data/` に追加して、`main` に入れます。数分でページが更新されます。
+スプレッドシートに書いた試合は、Claudeが1日1回、`data/matches.csv` の末尾に足します（`scripts/append.py`）。足し終えた試合をスプレッドシートで直しても反映されないので、そのときはCSVも直します。
+
+手で足すときは、`data/matches.csv` の末尾に行を足すか、同じ列のCSVを `data/` に追加して、`main` に入れます。数分でページが更新されます。
 
 ```csv
 date,my_character,opponent_character,result,score,mr
 2026-10-17,テリー,ケン,win,1-0,1218
 ```
-
-[スプレッドシートからの自動取り込み](sync/README.md)を設定したあとは、スプレッドシートに書くだけで済みます。`data/matches.csv` を直接直しても次の取り込みで上書きされるので、直すときもスプレッドシートを直します。
 
 | 列 | 内容 |
 |---|---|
